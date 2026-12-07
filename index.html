@@ -5,525 +5,202 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>お帰りのバスのご案内</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+KakuGothic+New:wght@700;900&display=swap');
-
+/* 英数字は Helvetica / Arial / Roboto、日本語は Noto Sans JP */
 :root {
-  --bg-color: #1a1d24;
-  --casing-bg: #111419;
-  --screen-bg: #0a0d12;
-  --border-frame: #2c323d;
-  --text-main: #ffffff;
-  --text-sub: #a0acba;
-  --led-green: #00e676;
-  --led-red: #ff5252;
+  --font: Helvetica, Arial, Roboto, "Noto Sans JP", sans-serif;
+  --text: #222;
+  --sub: #666;
+  --line: #ccc;
+  --head-bg: #f0f0f0;
+  --eta: #0b7a2b;
+  --delay: #d32f2f;
+  --blue: #1a5fb4;
 }
-
+* { box-sizing: border-box; }
 body {
-  font-family: 'Zen Kaku Gothic New', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-main);
+  font-family: var(--font);
+  background: #fff;
+  color: var(--text);
   margin: 0;
-  padding: 40px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.5;
 }
+.wrap { max-width: 1000px; margin: 0 auto; }
 
-.hanger-wrapper {
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.hanger-pipes {
-  width: 70%;
-  height: 40px;
+/* ヘッダー */
+.page-header {
+  border-bottom: 3px solid var(--blue);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
-}
-
-.hanger-pipes::before,
-.hanger-pipes::after {
-  content: "";
-  width: 12px;
-  height: 100%;
-  background: linear-gradient(90deg, #111, #444 50%, #111);
-  border-left: 1px solid #555;
-  border-right: 1px solid #000;
-}
-
-.board-container {
-  width: 100%;
-  background: var(--screen-bg);
-  border: 10px solid var(--casing-bg);
-  border-radius: 8px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 0 0 2px var(--border-frame);
-  overflow: hidden;
-  position: relative;
-}
-
-.board-container::after {
-  content: " ";
-  display: block;
-  position: absolute;
-  top: 0; left: 0; bottom: 0; right: 0;
-  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-  background-size: 100% 4px;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.25;
-}
-
-.board-header {
-  background: #181d26;
-  padding: 14px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 3px solid #28303d;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
-  position: relative;
-  z-index: 2;
+  gap: 8px;
 }
+h1 { margin: 0; font-size: 1.35rem; color: var(--blue); }
+.controls { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
+.controls select { font-family: var(--font); font-size: 0.9rem; padding: 3px 6px; border: 1px solid #999; background: #fff; }
+#status { color: var(--sub); font-size: 0.85rem; }
 
-h1 {
-  margin: 0;
-  font-size: 1.3rem;
-  letter-spacing: 1px;
-  color: #fff;
-  font-weight: 900;
-}
-
-.header-controls {
+/* お知らせ */
+.ticker-container {
+  border: 1px solid var(--line);
+  background: #fffbe6;
+  height: 32px;
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   align-items: center;
-  gap: 12px;
+  margin-bottom: 16px;
 }
+.ticker-text { display: inline-block; padding-left: 100%; animation: ticker 25s linear infinite; font-size: 0.95rem; }
+.ticker-category-blink { color: #d35400; font-weight: 700; margin-right: 4px; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 
-.filter-container select {
-  background-color: #0d1117;
-  color: #ffffff;
-  border: 1px solid #28303d;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  outline: none;
-  cursor: pointer;
-}
-
-#status {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 0.9rem;
-  color: #8fa3b8;
-  background: #0d1117;
-  padding: 4px 12px;
-  border-radius: 4px;
-  border: 1px solid #28303d;
-}
-
-.section-block {
-  display: block;
-}
-
-.section-title {
-  background-color: #12161f;
-  color: #78899a;
-  font-size: 0.9rem;
-  padding: 8px 18px;
-  font-weight: 900;
-  border-bottom: 2px solid #242c38;
-  border-top: 1px solid #242c38;
-  position: relative;
-  z-index: 2;
-}
-
-.section-title.approaching-title {
-  background-color: #2b1116;
-  color: #ff8a8a;
-  border-bottom: 2px solid #521d24;
-  border-top: 1px solid #521d24;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: left;
-  position: relative;
-  z-index: 2;
-}
-
-th {
-  background-color: #0d1117;
-  color: #78899a;
-  font-size: 0.8rem;
-  padding: 8px 18px;
-  border-bottom: 1px solid #242c38;
-}
-
-td {
-  padding: 12px 18px;
-  border-bottom: 1px solid #1c232e;
+/* セクション共通 */
+.section { margin-bottom: 20px; }
+.section h2 {
+  margin: 0;
+  padding: 6px 10px;
   font-size: 1rem;
-  font-weight: 700;
-  vertical-align: middle;
+  background: var(--head-bg);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-left: 5px solid #888;
 }
+.section.approaching h2 { background: #fdecea; border-left-color: var(--delay); color: #b71c1c; }
+.section.stop-a h2 { border-left-color: #2e7d32; }
+.section.stop-b h2 { border-left-color: #e65100; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); }
+.section.approaching .table-scroll { border-color: #e0a9a4; }
 
-tbody tr:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.015);
-}
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { padding: 7px 8px; border-bottom: 1px solid #ddd; text-align: left; white-space: nowrap; }
+th { background: #fafafa; font-size: 0.8rem; color: var(--sub); font-weight: 700; }
+tbody tr:last-child td { border-bottom: none; }
+td.vehicle-id { color: var(--sub); font-size: 0.9rem; }
+td.destination { font-weight: 700; }
+td.eta { color: var(--eta); font-weight: 700; font-size: 1.1rem; }
+td.delay { color: var(--delay); font-weight: 700; }
+tbody:empty::after { content: "該当するバスはありません"; display: block; padding: 12px; color: #888; font-size: 0.9rem; white-space: normal; }
 
-.route-badge {
-  display: inline-block;
-  font-weight: 900;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  letter-spacing: 1px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
+/* 系統色（変更なし） */
+.route-badge { display: inline-block; font-weight: 700; padding: 2px 8px; border-radius: 3px; font-size: 0.9rem; }
 .route-badge.shinto11     { background-color: #00A0E9; color: #ffffff; }
 .route-badge.r-406002     { background-color: #ED6C00; color: #ffffff; }
 .route-badge.r-d3233      { background-color: #004EA2; color: #ffffff; }
 .route-badge.r-green-std  { background-color: #7CC16D; color: #000000; }
 .route-badge.r-403003     { background-color: #14B400; color: #ffffff; }
 
-td.vehicle-id { font-family: 'Share Tech Mono', monospace; color: var(--text-sub); }
-td.destination { font-size: 1.1rem; color: #ffffff; }
-td.current-stop { color: #d1dbe5; }
-td.eta { color: var(--led-green); font-family: 'Share Tech Mono', 'Zen Kaku Gothic New', sans-serif; font-size: 1.2rem; }
-td.delay { color: var(--led-red); font-family: 'Share Tech Mono', 'Zen Kaku Gothic New', sans-serif; font-weight: 900; }
+/* バス停ラベル（最先着・まもなく用） */
+.stop-tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 0.8rem; font-weight: 700; border: 1px solid; }
+.stop-tag.s120034 { color: #2e7d32; border-color: #2e7d32; background: #edf7ee; }
+.stop-tag.s120101 { color: #e65100; border-color: #e65100; background: #fff3e8; }
 
-/* デジタル点滅アニメーション（step-endでグラデーションを排除） */
-@keyframes blinkTextAnimation {
-  0%, 100% {
-    opacity: 1;
-    color: #ffd54f;
-    text-shadow: 0 0 6px rgba(255, 213, 79, 0.4);
-  }
-  50% {
-    opacity: 0.15;
-  }
-}
+/* 2バス停を横並び */
+.stops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stops-grid .section { margin-bottom: 0; min-width: 0; }
 
-.blink-text-span {
-  animation: blinkTextAnimation 1s step-end infinite;
-  font-weight: 900;
-}
-
-tbody:empty::after {
-  content: "該当するバスはありません";
-  display: block;
-  padding: 15px;
-  text-align: center;
-  color: #4a5768;
-  font-size: 0.85rem;
-}
-
-/* インフォメーションボタン */
-.info-btn {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2a323d, #181d26);
-  color: #8fa3b8;
-  border: 1px solid #3b4759;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 100;
-  outline: none;
-}
-
-.info-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: currentColor;
-  transition: transform 0.2s ease, fill 0.2s ease;
-}
-
-.info-btn:hover {
-  color: #00A0E9;
-  border-color: #00A0E9;
-  background: linear-gradient(135deg, #323d4a, #1f2633);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 160, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.info-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
-}
+footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); text-align: right; }
+.info-link { background: none; border: none; color: var(--blue); text-decoration: underline; cursor: pointer; font-family: var(--font); font-size: 0.9rem; }
 
 /* モーダル */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background-color: rgba(10, 13, 18, 0.8);
-  backdrop-filter: blur(6px);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
-}
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+.modal-content { background: #fff; border: 1px solid #999; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--blue); padding-bottom: 8px; margin-bottom: 12px; }
+.modal-header h2 { margin: 0; font-size: 1.1rem; }
+.modal-close { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: #666; line-height: 1; }
+.modal-body { font-size: 0.9rem; }
+.modal-body h3 { font-size: 0.95rem; margin: 16px 0 6px; padding-left: 8px; border-left: 4px solid var(--blue); }
+.modal-body h3:first-child { margin-top: 0; }
+.modal-body p { margin: 6px 0; }
+.modal-body ul { margin: 6px 0; padding-left: 20px; }
+.modal-body a { color: var(--blue); }
 
-.modal-content {
-  background-color: #181d26;
-  border: 1px solid #28303d;
-  border-radius: 10px;
-  width: 90%;
-  max-width: 520px;
-  padding: 28px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  position: relative;
-  color: #c0ccda;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #242c38;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-}
-
-.modal-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #ffffff;
-  letter-spacing: 0.5px;
-}
-
-.modal-close {
-  background: none;
-  border: none;
-  color: #6c7d93;
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0;
-  line-height: 1;
-  transition: color 0.2s ease;
-}
-
-.modal-close:hover {
-  color: #ffffff;
-}
-
-.modal-body {
-  font-size: 0.88rem;
-  line-height: 1.7;
-}
-
-.modal-body h3 {
-  font-size: 0.9rem;
-  color: #00A0E9;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  margin-top: 20px;
-  margin-bottom: 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px dashed #242c38;
-}
-
-.modal-body h3:first-child {
-  margin-top: 0;
-}
-
-.modal-body p {
-  margin: 6px 0;
-}
-
-.modal-body ul {
-  padding-left: 18px;
-  margin: 6px 0;
-}
-
-.modal-body li {
-  margin-bottom: 4px;
-}
-
-.modal-body a {
-  text-decoration: none;
-}
-
-.modal-body a:hover {
-  text-decoration: underline;
-}
-
-/* --- 掲示板下部のお知らせテロップ用スタイル --- */
-.ticker-container {
-  position: relative;
-  width: 100%;
-  height: 38px;
-  background: #090c10;
-  border-top: 2px solid #242c38;
-  overflow: hidden;
-  white-space: nowrap;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-}
-
-.ticker-category-blink {
-  color: #ff9800; /* オレンジ色 */
-  font-weight: 900;
-  margin-right: 4px;
-  animation: tickerCategoryBlink 1s step-end infinite;
-}
-
-@keyframes tickerCategoryBlink {
-  0%, 100% {
-    opacity: 1;
-    text-shadow: 0 0 8px rgba(255, 152, 0, 0.6);
-  }
-  50% {
-    opacity: 0.15;
-  }
-}
-
-.ticker-text {
-  display: inline-block;
-  padding-left: 100%;
-  color: var(--led-green);
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  animation: ticker-animation 25s linear infinite;
-}
-
-.ticker-text span.highlight {
-  color: #ffd54f;
-  margin-right: 4px;
-}
-
-@keyframes ticker-animation {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
-}
-
-@media (max-width: 600px) {
-  body { padding: 10px; }
-  .hanger-pipes { display: none; }
-  th, td { padding: 8px; font-size: 0.85rem; }
-  td.destination { font-size: 0.95rem; }
-  .route-badge { font-size: 0.8rem; padding: 2px 5px; }
-  .info-btn { bottom: 16px; right: 16px; width: 44px; height: 44px; }
-  .info-btn svg { width: 18px; height: 18px; }
+@media (max-width: 700px) {
+  body { padding: 8px; font-size: 14px; }
+  .stops-grid { grid-template-columns: 1fr; }
+  th, td { padding: 6px; }
 }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="hanger-wrapper">
-  <div class="hanger-pipes"></div>
-
-  <div class="board-container">
-    <div class="board-header">
-      <h1>大宮国際中等教育学校周辺バス停 接近表示</h1>
-      
-      <div class="header-controls">
-        <div class="filter-container">
-          <select id="destFilter" onchange="filterAndRender()">
-            <option value="all">すべての行き先</option>
-            <option value="omiya">大宮駅西口</option>
-            <option value="shintoshin">さいたま新都心駅</option>
-            <option value="other">その他</option>
-          </select>
-        </div>
-        <div id="status">読込中...</div>
-      </div>
-    </div>
-
-    <!-- 到着間近専用セクション（大宮駅西口選択時のみ表示） -->
-    <div id="section-approaching" class="section-block" style="display: none;">
-      <div class="section-title approaching-title">まもなく到着するバス（大宮駅西口行き）</div>
-      <table>
-        <thead>
-          <tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>対象バス停</th><th>到着</th><th>遅延</th></tr>
-        </thead>
-        <tbody id="tbody-approaching"></tbody>
-      </table>
-    </div>
-
-    <!-- 1. 最先着 -->
-    <div id="section-top" class="section-block">
-      <div class="section-title">最先着便</div>
-      <table>
-        <thead>
-          <tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>対象バス停</th><th>到着</th><th>遅延</th></tr>
-        </thead>
-        <tbody id="tbody-top"></tbody>
-      </table>
-    </div>
-
-    <!-- 2. バス停 120034 -->
-    <div id="section-120034" class="section-block">
-      <div class="section-title">大宮国際中等教育学校 接近情報</div>
-      <table>
-        <thead>
-          <tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>到着</th><th>遅延</th></tr>
-        </thead>
-        <tbody id="tbody-120034"></tbody>
-      </table>
-    </div>
-
-    <!-- 3. バス停 120101 -->
-    <div id="section-120101" class="section-block">
-      <div class="section-title">三橋四丁目 接近情報</div>
-      <table>
-        <thead>
-          <tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>到着</th><th>遅延</th></tr>
-        </thead>
-        <tbody id="tbody-120101"></tbody>
-      </table>
-    </div>
-
-    <!-- 掲示板枠内・最下部お知らせテロップ -->
-    <div class="ticker-container">
-      <div class="ticker-text" id="ticker-content">
-        <span class="highlight">【システム】</span>お知らせを読み込んでいます...
-      </div>
+  <div class="page-header">
+    <h1>大宮国際中等教育学校周辺バス停 接近表示</h1>
+    <div class="controls">
+      <select id="destFilter" onchange="filterAndRender()">
+        <option value="all">すべての行き先</option>
+        <option value="omiya">大宮駅西口</option>
+        <option value="shintoshin">さいたま新都心駅</option>
+        <option value="other">その他</option>
+      </select>
+      <span id="status">読込中...</span>
     </div>
   </div>
+
+  <div class="ticker-container">
+    <div class="ticker-text" id="ticker-content"><span class="ticker-category-blink">【システム】</span>お知らせを読み込んでいます...</div>
+  </div>
+
+  <!-- まもなく到着（大宮駅西口選択時のみ） -->
+  <div id="section-approaching" class="section approaching" style="display:none;">
+    <h2>まもなく到着するバス（大宮駅西口行き）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>対象バス停</th><th>到着</th><th>遅延</th></tr></thead>
+      <tbody id="tbody-approaching"></tbody>
+    </table></div>
+  </div>
+
+  <!-- 最先着 -->
+  <div id="section-top" class="section">
+    <h2>最先着便（2つのバス停のうち早い順）</h2>
+    <div class="table-scroll"><table>
+      <thead><tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>対象バス停</th><th>到着</th><th>遅延</th></tr></thead>
+      <tbody id="tbody-top"></tbody>
+    </table></div>
+  </div>
+
+  <!-- バス停別（横並び） -->
+  <div class="stops-grid">
+    <div id="section-120034" class="section stop-a">
+      <h2>大宮国際中等教育学校</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>到着</th><th>遅延</th></tr></thead>
+        <tbody id="tbody-120034"></tbody>
+      </table></div>
+    </div>
+    <div id="section-120101" class="section stop-b">
+      <h2>三橋四丁目</h2>
+      <div class="table-scroll"><table>
+        <thead><tr><th>系統</th><th>車両</th><th>行先</th><th>現在地</th><th>到着</th><th>遅延</th></tr></thead>
+        <tbody id="tbody-120101"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <footer><button class="info-link" onclick="toggleModal(true)">インフォメーション</button></footer>
 </div>
 
-<!-- インフォメーションボタン（SVGアイコン） -->
-<button class="info-btn" onclick="toggleModal(true)" aria-label="インフォメーション">
-  <svg viewBox="0 0 24 24">
-    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-  </svg>
-</button>
-
-<!-- モーダルダイアログ -->
+<!-- モーダル -->
 <div id="infoModal" class="modal-overlay" onclick="handleOverlayClick(event)">
   <div class="modal-content">
     <div class="modal-header">
       <h2>インフォメーション</h2>
-      <button class="modal-close" onclick="toggleModal(false)">&times;</button>
+      <button class="modal-close" onclick="toggleModal(false)" aria-label="閉じる">&times;</button>
     </div>
     <div class="modal-body">
       <h3>このツールについて</h3>
       <p>大宮国際中等教育学校周辺のバス停に接近するバスのリアルタイム位置情報を表示するモニターです。</p>
-      <p><strong>ソースコード：</strong>本システムのコードは <a href="https://github.com/hirokiti17/buspro-m" target="_blank" rel="noopener" style="color: #00A0E9;">MIT License</a> のもとGitHubで公開されています。</p>
-      
+      <p><strong>ソースコード：</strong>本システムのコードは <a href="https://github.com/hirokiti17/buspro-m" target="_blank" rel="noopener">MIT License</a> のもとGitHubで公開されています。</p>
+
       <h3>注意事項</h3>
       <ul>
         <li>本サービスが利用するリアルタイムデータは、公共交通オープンデータセンターにおいて提供されるものです。</li>
@@ -534,8 +211,8 @@ tbody:empty::after {
       <h3>お問い合わせ</h3>
       <p>不具合報告やご意見等は以下よりお願いいたします。</p>
       <ul>
-        <li><a href="https://github.com/hirokiti17/buspro-m/issues" target="_blank" rel="noopener" style="color: #00A0E9;">GitHub Issues</a></li>
-        <li><a href="https://forms.gle/GcQiamJH3czniuY58" target="_blank" rel="noopener" style="color: #00A0E9;">Googleフォーム</a></li>
+        <li><a href="https://github.com/hirokiti17/buspro-m/issues" target="_blank" rel="noopener">GitHub Issues</a></li>
+        <li><a href="https://forms.gle/GcQiamJH3czniuY58" target="_blank" rel="noopener">Googleフォーム</a></li>
       </ul>
 
       <h3>制作者</h3>
@@ -547,9 +224,7 @@ tbody:empty::after {
 <script>
 // --- 環境変数設定エリア ---
 const CONFIG = {
-  // Server API URL
   WORKER_URL: "__WORKER_URL__",
-  // Google Apps Script (GAS) デプロイ済 Web アプリ URL
   GAS_URL: "__GAS_URL__"
 };
 
@@ -574,45 +249,29 @@ const APPROACHING_THRESHOLD_MIN = 3;
 let cachedBusData = [];
 
 function toggleModal(show) {
-  const modal = document.getElementById("infoModal");
-  modal.style.display = show ? "flex" : "none";
+  document.getElementById("infoModal").style.display = show ? "flex" : "none";
 }
 
 function handleOverlayClick(event) {
-  if (event.target.id === "infoModal") {
-    toggleModal(false);
-  }
+  if (event.target.id === "infoModal") toggleModal(false);
 }
 
 function renderTicker(data) {
   const container = document.getElementById("ticker-content");
   if (!container) return;
-
   if (Array.isArray(data) && data.length > 0) {
-    const text = data.map(item => {
+    container.innerHTML = data.map(item => {
       if (typeof item === 'object' && item !== null) {
-        // category が存在する場合は点滅用の span タグで囲む
         const cat = item.category ? `<span class="ticker-category-blink">【${item.category}】</span>` : '';
         return `${cat}${item.message || ''}`;
       }
       return item;
-    }).join("&nbsp;&nbsp;&nbsp;&nbsp;"); // メッセージ間のスペース
-
-    container.innerHTML = text;
+    }).join("&nbsp;&nbsp;&nbsp;&nbsp;");
   }
 }
 
 async function loadNews() {
-  console.log("① loadNews が呼び出されました");
-  console.log("現在の CONFIG.GAS_URL:", CONFIG.GAS_URL);
-
-  // CONFIG.GAS_URL の値が存在しない場合（空文字など）のみ処理を中断
-  if (!CONFIG.GAS_URL) {
-    console.log("② [中断] GAS_URLが設定されていません");
-    return;
-  }
-
-  console.log("② [通過] 取得処理を開始します");
+  if (!CONFIG.GAS_URL) return;
 
   const cacheKey = "bus_news_cache";
   const cacheTimeKey = "bus_news_time";
@@ -622,20 +281,14 @@ async function loadNews() {
   const cachedData = localStorage.getItem(cacheKey);
   const lastFetch = localStorage.getItem(cacheTimeKey);
 
-  // 10分以内のキャッシュ判定
   if (cachedData && lastFetch && (now - lastFetch < TEN_MINUTES)) {
-    console.log("③ 10分以内のキャッシュを表示します（fetchはスキップ）");
     renderTicker(JSON.parse(cachedData));
     return;
   }
 
-  // 通信実行
   try {
-    console.log("④ fetch を実行します:", CONFIG.GAS_URL);
     const res = await fetch(CONFIG.GAS_URL);
     const data = await res.json();
-    console.log("⑤ データ取得成功:", data);
-
     if (Array.isArray(data) && data.length > 0) {
       localStorage.setItem(cacheKey, JSON.stringify(data));
       localStorage.setItem(cacheTimeKey, now);
@@ -650,19 +303,15 @@ async function loadNews() {
 function createRowHtml(bus, showStopName = false) {
   const config = ROUTE_CONFIG[bus.routeId];
   const rawStopName = STOP_NAME_MAP[bus.targetStopId] || bus.targetStopId;
-  
-  const isMitsuhashi = bus.targetStopId === "120101";
-  const stopDisplayHtml = isMitsuhashi 
-    ? `<span class="blink-text-span">${rawStopName}</span>` 
-    : rawStopName;
+  const stopDisplayHtml = `<span class="stop-tag s${bus.targetStopId}">${rawStopName}</span>`;
 
   return `
     <tr>
       <td><span class="route-badge ${config.cssClass}">${config.name}</span></td>
       <td class="vehicle-id">${bus.vehicleLabel}</td>
       <td class="destination">${bus.destination}</td>
-      <td class="current-stop">${bus.currentStop}</td>
-      ${showStopName ? `<td style="font-size:0.85rem;">${stopDisplayHtml}</td>` : ''}
+      <td>${bus.currentStop}</td>
+      ${showStopName ? `<td>${stopDisplayHtml}</td>` : ''}
       <td class="eta">${bus.totalEtaMin}分</td>
       <td class="delay">${bus.delay > 0 ? `+${bus.delay}` : bus.delay}分</td>
     </tr>
@@ -673,28 +322,16 @@ function filterAndRender() {
   const filterValue = document.getElementById("destFilter").value;
 
   const filteredBuses = cachedBusData.filter(bus => {
-    if (filterValue === "omiya") {
-      return bus.destination === "大宮駅西口";
-    } else if (filterValue === "shintoshin") {
-      return bus.destination === "さいたま新都心駅";
-    } else if (filterValue === "other") {
-      return bus.destination !== "大宮駅西口" && bus.destination !== "さいたま新都心駅";
-    }
+    if (filterValue === "omiya") return bus.destination === "大宮駅西口";
+    if (filterValue === "shintoshin") return bus.destination === "さいたま新都心駅";
+    if (filterValue === "other") return bus.destination !== "大宮駅西口" && bus.destination !== "さいたま新都心駅";
     return true;
   });
 
   const sectionApproaching = document.getElementById("section-approaching");
-  const sectionTop = document.getElementById("section-top");
-  const section120034 = document.getElementById("section-120034");
-  const section120101 = document.getElementById("section-120101");
-
-  sectionTop.style.display = "block";
-  section120034.style.display = "block";
-  section120101.style.display = "block";
 
   if (filterValue === "omiya") {
     const approachingBuses = filteredBuses.filter(b => b.totalEtaMin <= APPROACHING_THRESHOLD_MIN);
-
     if (approachingBuses.length > 0) {
       document.getElementById("tbody-approaching").innerHTML = approachingBuses.map(b => createRowHtml(b, true)).join("");
       sectionApproaching.style.display = "block";
@@ -710,85 +347,72 @@ function filterAndRender() {
   document.getElementById("tbody-120101").innerHTML = filteredBuses.filter(b => b.targetStopId === "120101").slice(0, 3).map(b => createRowHtml(b, false)).join("");
 }
 
-async function load(){
-    try {
-      const res = await fetch(CONFIG.WORKER_URL);
-      const data = await res.json();
+async function load() {
+  try {
+    const res = await fetch(CONFIG.WORKER_URL);
+    const data = await res.json();
 
-      const tripMap = {};
-      data.trips.forEach(t => {
-          if(t.tripUpdate) tripMap[t.tripUpdate.trip.tripId] = t.tripUpdate;
+    const tripMap = {};
+    data.trips.forEach(t => {
+      if (t.tripUpdate) tripMap[t.tripUpdate.trip.tripId] = t.tripUpdate;
+    });
+
+    const allBuses = [];
+
+    data.vehicles.forEach(v => {
+      if (!v.vehicle) return;
+      const vehicle = v.vehicle;
+      const trip = tripMap[vehicle.trip.tripId];
+      if (!trip) return;
+
+      const routeId = vehicle.trip.routeId;
+      if (!ROUTE_CONFIG[routeId]) return;
+
+      trip.stopTimeUpdate.forEach(s => {
+        let matchedStopId = null;
+        if (s.stopId.startsWith("120034")) matchedStopId = "120034";
+        if (s.stopId.startsWith("120101")) matchedStopId = "120101";
+
+        if (matchedStopId) {
+          const arrival = Number(s.arrival.time) * 1000;
+          const scheduledEtaMin = Math.round((arrival - Date.now()) / 60000);
+          const delay = Math.round((s.arrival.delay || 0) / 60);
+          const totalEtaMin = scheduledEtaMin + delay;
+
+          if (totalEtaMin >= 0) {
+            const config = ROUTE_CONFIG[routeId];
+            const destName = (config.destinations && config.destinations[vehicle.trip.directionId])
+              ? config.destinations[vehicle.trip.directionId]
+              : "行き先不明";
+
+            allBuses.push({
+              targetStopId: matchedStopId,
+              routeId: routeId,
+              vehicleLabel: vehicle.vehicle.label,
+              destination: destName,
+              currentStop: data.stopNameMap[vehicle.stopId] || vehicle.stopId || "走行中",
+              totalEtaMin: totalEtaMin,
+              delay: delay
+            });
+          }
+        }
       });
+    });
 
-      const allBuses = [];
+    allBuses.sort((a, b) => a.totalEtaMin - b.totalEtaMin);
+    cachedBusData = allBuses;
+    filterAndRender();
 
-      data.vehicles.forEach(v => {
-          if(!v.vehicle) return;
-          const vehicle = v.vehicle;
-          const trip = tripMap[vehicle.trip.tripId];
-          if(!trip) return;
-
-          const routeId = vehicle.trip.routeId;
-          if(!ROUTE_CONFIG[routeId]) return;
-
-          trip.stopTimeUpdate.forEach(s => {
-              let matchedStopId = null;
-              if(s.stopId.startsWith("120034")) matchedStopId = "120034";
-              if(s.stopId.startsWith("120101")) matchedStopId = "120101";
-
-              if(matchedStopId) {
-                  const arrival = Number(s.arrival.time) * 1000;
-                  const scheduledEtaMin = Math.round((arrival - Date.now()) / 60000);
-                  const delay = Math.round((s.arrival.delay || 0) / 60);
-
-                  const totalEtaMin = scheduledEtaMin + delay;
-
-                  if(totalEtaMin >= 0) {
-                      const config = ROUTE_CONFIG[routeId];
-                      const destName = (config.destinations && config.destinations[vehicle.trip.directionId])
-                          ? config.destinations[vehicle.trip.directionId]
-                          : "行き先不明";
-
-                      allBuses.push({
-                          targetStopId: matchedStopId,
-                          routeId: routeId,
-                          vehicleLabel: vehicle.vehicle.label,
-                          destination: destName,
-                          currentStop: data.stopNameMap[vehicle.stopId] || vehicle.stopId || "走行中",
-                          totalEtaMin: totalEtaMin,
-                          delay: delay
-                      });
-                  }
-              }
-          });
-      });
-
-      allBuses.sort((a, b) => a.totalEtaMin - b.totalEtaMin);
-
-      cachedBusData = allBuses;
-      filterAndRender();
-
-      document.getElementById("status").textContent = "更新 " + new Date().toLocaleTimeString();
-    } catch(err) {
-      console.error("バスデータの取得に失敗しました:", err);
-      document.getElementById("status").textContent = "通信エラー";
-    }
+    document.getElementById("status").textContent = "更新 " + new Date().toLocaleTimeString();
+  } catch (err) {
+    console.error("バスデータの取得に失敗しました:", err);
+    document.getElementById("status").textContent = "通信エラー";
+  }
 }
 
 let timerId = null;
-
-function startPolling() {
-  if (!timerId) {
-    timerId = setInterval(load, 30000);
-  }
-}
-
-function stopPolling() {
-  if (timerId) {
-    clearInterval(timerId);
-    timerId = null;
-  }
-}
+function startPolling() { if (!timerId) timerId = setInterval(load, 30000); }
+function stopPolling() { if (timerId) { clearInterval(timerId); timerId = null; } }
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -800,11 +424,9 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// 初回読み込みを実行
 load();
 loadNews();
 startPolling();
 </script>
-
 </body>
 </html>
