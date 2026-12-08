@@ -76,7 +76,7 @@ h1 { margin: 0; font-size: 1.35rem; color: var(--blue); }
 }
 .section.approaching h2 { background: #fdecea; border-left-color: var(--delay); color: #b71c1c; }
 .section.stop-a h2 { border-left-color: #2e7d32; }
-.section.stop-b h2 { border-left-color: #e65100; }
+.section.stop-b h2 { border-left-color: #00A0E9; }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); }
 .section.approaching .table-scroll { border-color: #e0a9a4; }
 
@@ -99,9 +99,10 @@ tbody:empty::after { content: "該当するバスはありません"; display: b
 .route-badge.r-403003     { background-color: #14B400; color: #ffffff; }
 
 /* バス停ラベル（最先着・まもなく用） */
-.stop-tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 0.8rem; font-weight: 700; border: 1px solid; }
-.stop-tag.s120034 { color: #2e7d32; border-color: #2e7d32; background: #edf7ee; }
-.stop-tag.s120101 { color: #e65100; border-color: #e65100; background: #fff3e8; }
+.stop-tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 0.8rem; font-weight: 700; color: #fff; }
+.stop-tag.s120034 { background: #2e7d32; }
+.stop-tag.s120101 { background: #00A0E9; } /* 新都11と同じ色 */
+.stop-tag .short { display: none; }
 
 /* 2バス停を横並び */
 .stops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -123,10 +124,32 @@ footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line);
 .modal-body ul { margin: 6px 0; padding-left: 20px; }
 .modal-body a { color: var(--blue); }
 
+/* スマホ用レイアウト（画面幅700px以下で自動切替） */
 @media (max-width: 700px) {
   body { padding: 8px; font-size: 14px; }
-  .stops-grid { grid-template-columns: 1fr; }
-  th, td { padding: 6px; }
+  .page-header { margin-bottom: 8px; }
+  h1 { font-size: 1rem; }
+  .controls { width: 100%; justify-content: space-between; font-size: 0.8rem; }
+  .ticker-container { height: 26px; margin-bottom: 8px; font-size: 0.85rem; }
+  .section { margin-bottom: 10px; }
+  .section h2 { font-size: 0.9rem; padding: 4px 8px; }
+  .stops-grid { grid-template-columns: 1fr; gap: 10px; }
+
+  /* 車両(2列目)と現在地(4列目)を省略 → 横スクロール不要に */
+  th:nth-child(2), td:nth-child(2),
+  th:nth-child(4), td:nth-child(4) { display: none; }
+  th, td { padding: 5px 6px; white-space: normal; }
+  td.eta { font-size: 1.15rem; white-space: nowrap; }
+  td.delay { white-space: nowrap; }
+  .route-badge { font-size: 0.8rem; padding: 1px 6px; }
+
+  /* バス停名は短縮表示（国際／三橋） */
+  .stop-tag .full { display: none; }
+  .stop-tag .short { display: inline; }
+
+  /* 最先着はバス停別の表と重複するためスマホでは省略 */
+  #section-top { display: none; }
+  footer { margin-top: 8px; padding-top: 6px; }
 }
 </style>
 </head>
@@ -245,6 +268,11 @@ const STOP_NAME_MAP = {
   "120101": "三橋四丁目"
 };
 
+const STOP_SHORT_MAP = {
+  "120034": "国際",
+  "120101": "三橋"
+};
+
 const APPROACHING_THRESHOLD_MIN = 3;
 let cachedBusData = [];
 
@@ -303,7 +331,8 @@ async function loadNews() {
 function createRowHtml(bus, showStopName = false) {
   const config = ROUTE_CONFIG[bus.routeId];
   const rawStopName = STOP_NAME_MAP[bus.targetStopId] || bus.targetStopId;
-  const stopDisplayHtml = `<span class="stop-tag s${bus.targetStopId}">${rawStopName}</span>`;
+  const shortName = STOP_SHORT_MAP[bus.targetStopId] || rawStopName;
+  const stopDisplayHtml = `<span class="stop-tag s${bus.targetStopId}"><span class="full">${rawStopName}</span><span class="short">${shortName}</span></span>`;
 
   return `
     <tr>
